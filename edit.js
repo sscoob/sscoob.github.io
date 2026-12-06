@@ -8,8 +8,8 @@
   document.documentElement.classList.add('is-editing');
 
   const SEL = '.logo span, .nav a, .menu-btn__label, h1 .line, .hero__alias, .hero__lead, .hero__facts li, .btn, ' +
-    'h2, h3, .sec-sub, .screen__bar span, .ship p, .probe p, .tags li, .status, .go, .node__k, .node__t, ' +
-    '.loadout li, .about__copy p, .log__bar, .log dt, .log dd, .foot p, .foot__top';
+    'h2, h3, .sec-sub, .screen__bar span, .ship p, .probe p, .tags li, .status, .go:not([aria-hidden="true"]), .node__k, .node__t, ' +
+    '.more-builds__name, .more-builds__desc, .loadout li, .about__copy p, .log__bar, .log dt, .log dd, .foot p, .foot__top';
   const els = [...document.querySelectorAll(SEL)];
   els.forEach(el => { el.contentEditable = 'true'; el.spellcheck = true; el.classList.add('ed'); });
   // links must not navigate while editing

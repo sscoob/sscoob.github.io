@@ -24,6 +24,7 @@ Pixel space: a dark night sky drawn in big pixels, cold and calm, with purple an
 
 - `--px` = 4px is one UI pixel. Boxes get notched pixel borders from four stepped shadows, no radius.
 - Icons and sprites are pixel grids (SVG rects, `shape-rendering: crispEdges`).
+- The More on GitHub list sits below the featured builds. Each project uses a single desktop row with a pixel arrow and a static version tag. On phones, the description wraps below the name and tag. The whole row is a link with the site's ice keyboard outline.
 
 ## Motion
 
