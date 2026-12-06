@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Andrei Soliman · scoob · Builds</title>
+<meta name="description" content="Andrei Lashley A. Soliman (scoob) builds Windows apps, Roblox LIVE games and automation tools by directing AI agents. Three open-source releases on GitHub.">
+<meta name="theme-color" content="#04040c">
+<meta property="og:title" content="Andrei Soliman · scoob">
+<meta property="og:description" content="Windows apps, Roblox LIVE games and automation tools, built by directing AI agents.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js');
+/* preload the pixel fonts when served over http(s); opened as a file, Chrome blocks font preloads */
+if (/^https?:$/.test(location.protocol)) ['silkscreen-400-latin', 'pixelify-sans-latin'].forEach(f => { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = ''; l.href = 'assets/fonts/' + f + '.woff2'; document.head.appendChild(l); });</script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<header class="bar">
+  <div class="wrap bar__in">
+    <a class="logo" href="#top" aria-label="Andrei Soliman, back to top">
+      <svg class="logo__mark" viewBox="0 0 8 8" aria-hidden="true" shape-rendering="crispEdges"><path d="M3 0h2v3h3v2H5v3H3V5H0V3h3z"></path></svg>
+      <span>scoob</span>
+    </a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">
+      <span class="menu-btn__label">Menu</span>
+    </button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#builds">Builds</a>
+      <a href="#method">Method</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="wrap hero__grid">
+      <div class="hero__copy">
+        <h1 id="hero-h" class="hero__name">
+          <span class="line" style="--d:0">Andrei</span>
+          <span class="line" style="--d:1">Lashley A.</span>
+          <span class="line" style="--d:2">Soliman</span>
+        </h1>
+        <p class="hero__alias enter" style="--d:3">a.k.a. <b>scoob (online)</b></p>
+        <p class="hero__lead enter" style="--d:4">I build Windows apps, develop games, create automation tools by directing a crew of AI agents, from the first idea to a shipped release.</p>
+        <div class="hero__actions enter" style="--d:5">
+          <a class="btn btn--main" href="#builds">&gt; See my builds <svg class="arrow" viewBox="0 0 7 7" aria-hidden="true" shape-rendering="crispEdges"><path d="M0 2h3v3H0zM3 0h1v7H3zM4 1h1v5H4zM5 2h1v3H5zM6 3h1v1H6z"></path></svg></a>
+          <a class="btn btn--ghost" href="https://github.com/sscoob" target="_blank" rel="noopener noreferrer">&gt; Open my GitHub</a>
+        </div>
+        <ul class="hero__facts enter" style="--d:6">
+          <li><b>3</b> open-source releases</li>
+          <li><b>6</b> builds in orbit</li>
+          <li>IT Cybersecurity student</li>
+        </ul>
+      </div>
+      <div class="hero__art" aria-hidden="true">
+        <canvas id="planet" width="240" height="240"></canvas>
+      </div>
+    </div>
+    <a class="scroll-cue" href="#builds" aria-label="Scroll to builds">
+      <svg viewBox="0 0 7 5" aria-hidden="true" shape-rendering="crispEdges"><path d="M0 0h1v1H0zM6 0h1v1H6zM0 1h2v1H0zM5 1h2v1H5zM1 2h2v1H1zM4 2h2v1H4zM2 3h3v1H2zM3 4h1v1H3z"></path></svg>
+    </a>
+  </section>
+
+  <!-- BUILDS -->
+  <section class="section" id="builds" aria-labelledby="builds-h">
+    <div class="wrap">
+      <header class="sec-head">
+        <h2 id="builds-h" data-print="">&gt; Builds shipped to GitHub</h2>
+        <p class="sec-sub">Three open-source apps for Windows. Free to download whenever.</p>
+      </header>
+
+      <div class="ships">
+        <article class="ship ship--wide">
+          <a class="ship__link" href="https://github.com/sscoob/Slate" target="_blank" rel="noopener noreferrer">
+            <div class="screen">
+              <div class="screen__bar"><i></i><i></i><i></i><span>slate.exe</span></div>
+              <div class="screen__view" data-develop="">
+                <img src="assets/shots/slate.webp" width="1256" height="740" alt="Slate whiteboard: a selected circle with handles, a diamond, arrows and formatting toolbars" loading="lazy" decoding="async">
+              </div>
+            </div>
+            <div class="ship__body">
+              <div class="ship__top">
+                <h3>Slate</h3>
+                <span class="status status--live">Public</span>
+              </div>
+              <p>A calm, fast whiteboard for Windows. Infinite canvas, plain files on your disk, no account. AI agents can build boards in it live through its own CLI (command line interface).</p>
+              <ul class="tags"><li>Tauri</li><li>React</li><li>TypeScript</li></ul>
+              <span class="go">View on GitHub <svg class="arrow" viewBox="0 0 7 7" aria-hidden="true" shape-rendering="crispEdges"><path d="M0 2h3v3H0zM3 0h1v7H3zM4 1h1v5H4zM5 2h1v3H5zM6 3h1v1H6z"></path></svg></span>
+            </div>
+          </a>
+        </article>
+
+        <article class="ship">
+          <a class="ship__link" href="https://github.com/sscoob/media-downloader-modern" target="_blank" rel="noopener noreferrer">
+            <div class="screen">
+              <div class="screen__bar"><i></i><i></i><i></i><span>media-downloader.exe</span></div>
+              <div class="screen__view" data-develop="">
+                <img src="assets/shots/mdm.webp" width="1084" height="752" alt="Media Downloader Modern in dark mode: a link field, quality chips and a Download button" loading="lazy" decoding="async">
+              </div>
+            </div>
+            <div class="ship__body">
+              <div class="ship__top">
+                <h3>Media Downloader Modern</h3>
+                <span class="status status--live">v6.1.0</span>
+              </div>
+              <p>Paste a link, pick a format, download. No cost and no account needed. A new Qt frontend for Media Downloader with light and dark themes and the same engines.</p>
+              <ul class="tags"><li>C++</li><li>Qt</li></ul>
+              <span class="go">View on GitHub <svg class="arrow" viewBox="0 0 7 7" aria-hidden="true" shape-rendering="crispEdges"><path d="M0 2h3v3H0zM3 0h1v7H3zM4 1h1v5H4zM5 2h1v3H5zM6 3h1v1H6z"></path></svg></span>
+            </div>
+          </a>
+        </article>
+
+        <article class="ship">
+          <a class="ship__link" href="https://github.com/sscoob/file-picker-teleport" target="_blank" rel="noopener noreferrer">
+            <div class="screen">
+              <div class="screen__bar"><i></i><i></i><i></i><span>teleport.exe</span></div>
+              <div class="screen__view screen__view--fit" data-develop="">
+                <img src="assets/shots/fpt.webp" width="480" height="380" alt="File Picker Teleport list showing the five newest files, numbered 1 to 5" loading="lazy" decoding="async">
+              </div>
+            </div>
+            <div class="ship__body">
+              <div class="ship__top">
+                <h3>File Picker Teleport</h3>
+                <span class="status status--live">v1.0.0</span>
+              </div>
+              <p>Press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F</kbd> in any file picker and drop in one of your five newest files. One small, lightweight exe,&nbsp;</p>
+              <ul class="tags"><li>C#</li><li>Windows</li></ul>
+              <span class="go">View on GitHub <svg class="arrow" viewBox="0 0 7 7" aria-hidden="true" shape-rendering="crispEdges"><path d="M0 2h3v3H0zM3 0h1v7H3zM4 1h1v5H4zM5 2h1v3H5zM6 3h1v1H6z"></path></svg></span>
+            </div>
+          </a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRIVATE BUILDS -->
+  <section class="section section--tight" id="orbit" aria-labelledby="orbit-h">
+    <div class="wrap">
+      <header class="sec-head">
+        <h2 id="orbit-h" data-print="">&gt; Private builds, still in orbit</h2>
+        <p class="sec-sub">Tools and games I use personally, all private..&nbsp;</p>
+      </header>
+      <div class="probes">
+        <article class="probe">
+          <div class="probe__icon"><svg data-sprite="clip" aria-hidden="true"></svg></div>
+          <div class="probe__body">
+            <div class="ship__top"><h3>Fidra</h3><span class="status">Private</span></div>
+            <p>A side hustle of mine, Finds paid clipping campaigns and cuts long videos into captioned 9:16 clips on my own PC. No paid services because I don't like paying for something I can build myself.</p>
+            <ul class="tags"><li>Python</li><li>Local AI</li></ul>
+          </div>
+        </article>
+        <article class="probe">
+          <div class="probe__icon"><svg data-sprite="pad" aria-hidden="true"></svg></div>
+          <div class="probe__body">
+            <div class="ship__top"><h3>Roblox LIVE games</h3><span class="status status--live">In use</span></div>
+            <p>I earned PHP 8,500~ here. A side hustle too, TikTok LIVE games inside Roblox. Viewers comment a username to spawn their avatar, and gifts set off effects. TikTok Race runs its rounds by itself.</p>
+            <ul class="tags"><li>Roblox</li><li>Luau</li><li>C#</li></ul>
+          </div>
+        </article>
+        <article class="probe">
+          <div class="probe__icon"><svg data-sprite="wave" aria-hidden="true"></svg></div>
+          <div class="probe__body">
+            <div class="ship__top"><h3>Agos</h3><span class="status status--soon">Building</span></div>
+            <p>A Discord community for Filipinos learning agentic AI. I set up the server with my own scripts and branding.</p>
+            <ul class="tags"><li>Discord</li><li>Python</li></ul>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- METHOD -->
+  <section class="section" id="method" aria-labelledby="method-h">
+    <div class="wrap">
+      <header class="sec-head">
+        <h2 id="method-h" data-print="">&gt; How I build: one pilot, a crew of agents</h2>
+        <p class="sec-sub">I don't hand-write most of the code (I know this loses me trust points, but I am honest). I design the thing, write the brief, direct the agents, test every build and ship it.</p>
+      </header>
+
+      <ol class="route" data-route="">
+        <li class="node"><span class="node__k">Idea</span><span class="node__t">A problem I found myself or just a curious idea. .</span></li>
+        <li class="node"><span class="node__k">Brief</span><span class="node__t">What it does, who uses it, what done looks like.</span></li>
+        <li class="node node--core"><span class="node__k">Agents</span><span class="node__t">Claude Code, Gemini and Codex build. I orchestrate everything in T3 Code.</span></li>
+        <li class="node"><span class="node__k">Test</span><span class="node__t">I run every build and send back what breaks and further refine everything.</span></li>
+        <li class="node"><span class="node__k">Ship</span><span class="node__t">A GitHub release with a readme anyone can follow.</span></li>
+      </ol>
+
+      <ul class="loadout" aria-label="Tools I use"><li style="--i:0">Claude Code</li><li style="--i:1">Gemini</li><li style="--i:2">Codex</li><li style="--i:3">T3 Code</li><li style="--i:4">Obsidian</li><li style="--i:5">Roblox Studio</li><li style="--i:6">Blender</li><li style="--i:7">DaVinci Resolve</li><li style="--i:8">Tauri</li><li style="--i:9">Python</li><li style="--i:10">Qt</li><li style="--i:11">Ollama</li></ul>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="section" id="about" aria-labelledby="about-h">
+    <div class="wrap about">
+      <div class="about__copy">
+        <h2 id="about-h" data-print="">About me</h2>
+        <p>I'm Andrei, scoob online. I'm 19 and a first-year IT student in cybersecurity. I build things with nothing but a laptop and AI agents.</p>
+        <p>My rule is simple: if a task annoys me twice, I build a tool for it. That's how Slate (my whiteboard app) and my other apps came to be.</p>
+        <p>Right now I'm going deep on agentic AI, and I founded and built Agos so other Filipinos can learn it with me.</p>
+      </div>
+      <div class="log" aria-label="Status log">
+        <div class="log__bar"><span class="led"></span>status.log</div>
+        <dl>
+          <div><dt>Now</dt><dd>Learning agentic AI, every day.</dd></div>
+          <div><dt>Building</dt><dd>Apps, a community, and more.</dd></div>
+          <div><dt>Studying</dt><dd>BS IT, cybersecurity</dd></div>
+          <div><dt>Base</dt><dd>Philippines, UTC+8</dd></div>
+          <div><dt>Off hours</dt><dd>Lifting, osu!, reading manhwa</dd></div>
+        </dl>
+        <p class="log__cursor" aria-hidden="true">&gt; <span class="caret"></span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="section contact" id="contact" aria-labelledby="contact-h">
+    <div class="wrap contact__in">
+      <h2 id="contact-h" class="contact__big" data-print="">Send a signal</h2>
+      <p class="sec-sub">Want something built, or want to build together? Email me or find me on GitHub. I'm on Philippine time, UTC+8.</p>
+      <div class="hero__actions">
+        <a class="btn btn--main" href="mailto:scoobscoober93@gmail.com">Email me</a>
+        <a class="btn btn--ghost" href="https://github.com/sscoob" target="_blank" rel="noopener noreferrer">Open my GitHub</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__in">
+    <p>© 2026 Andrei Lashley A. Soliman</p>
+    <p>Built with AI agents. Planet drawn in code.</p>
+    <a class="foot__top" href="#top">Back to top</a>
+  </div>
+  <svg class="ufo" viewBox="0 0 13 6" aria-hidden="true" shape-rendering="crispEdges"><path class="ufo__dome" d="M4 0h5v1h1v1H3V1h1z"></path><path class="ufo__body" d="M1 2h11v1h1v1h-1v1H1V4H0V3h1z"></path><path class="ufo__lights" d="M3 3h1v1H3zM6 3h1v1H6zM9 3h1v1H9z"></path></svg>
+</footer>
+
+<script src="main.js" defer=""></script>
+<script src="edit.js" defer=""></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</body></html>
