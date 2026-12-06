@@ -125,15 +125,20 @@
     nctx.putImageData(img, 0, y0);
   }
   function updateNebula(off) {
-    const h = neb.height, d = off - lastNeb;
-    if (lastNeb < 0 || Math.abs(d) >= h) nebRows(off, 0, h);
-    else if (d) {
-      nctx.globalCompositeOperation = 'copy';
-      nctx.drawImage(neb, 0, -d);
-      nctx.globalCompositeOperation = 'source-over';
-      if (d > 0) nebRows(off, h - d, h); else nebRows(off, 0, -d);
-    }
-    lastNeb = off;
+    const h = neb.height;
+    if (lastNeb < 0) { nebRows(off, 0, h); lastNeb = off; return; }
+    let d = off - lastNeb;
+    if (!d) return;
+    if (Math.abs(d) >= h) { nebRows(off, 0, h); lastNeb = off; return; }
+    // Cap per-frame 3D noise rows so fast scrolling never stalls the main thread
+    const maxStep = narrow.matches ? 2 : 5;
+    if (Math.abs(d) > maxStep) d = Math.sign(d) * maxStep;
+    const next = lastNeb + d;
+    nctx.globalCompositeOperation = 'copy';
+    nctx.drawImage(neb, 0, -d);
+    nctx.globalCompositeOperation = 'source-over';
+    if (d > 0) nebRows(next, h - d, h); else nebRows(next, 0, -d);
+    lastNeb = next;
   }
 
   function spawnShot(t, x, y, a) {
@@ -178,7 +183,7 @@
   function drawSky(t, dt) {
     const sy = scrollY / SCALE;
     const moved = (sy - lastSY) * (16.7 / dt); lastSY = sy;
-    vel += (moved - vel) * .3;
+    vel += (moved - vel) * (1 - Math.pow(.7, dt / 16.7));
     sctx.clearRect(0, 0, W, H);
     sctx.imageSmoothingEnabled = false;
 
@@ -269,6 +274,7 @@
         if (k >= 1) comet = null;
         else {
           const hx = lerp(comet.x0, comet.x1, k), hy = lerp(comet.y0, comet.y1, k) - Math.sin(k * Math.PI) * H * .04;
+          if (t - comet.emit > 96) comet.emit = t - 96;
           while (comet.emit < t) {
             comet.emit += 24;
             for (let j = 0; j < 2; j++) dust.push({
@@ -276,6 +282,7 @@
               vx: -comet.ux * rand(.003, .011) + rand(-.003, .003), vy: -comet.uy * rand(.003, .011) + rand(-.003, .003)
             });
           }
+          if (dust.length > 260) dust.splice(0, dust.length - 260);
           // ion tail: straight, dithered
           for (let j = 2; j < 46; j++) {
             const ix = Math.round(hx - comet.ux * j), iy = Math.round(hy - comet.uy * j - j * .12);
@@ -486,7 +493,7 @@
 
   function drawPlanet(t, dt) {
     pd.fill(0);
-    boost += (boostTo - boost) * .05;
+    boost += (boostTo - boost) * (1 - Math.pow(.95, dt / 16.7));
     spinU += dt * .000014 * boost;
     flare = Math.max(0, flare - dt / 1100);
 
@@ -708,6 +715,7 @@
       document.querySelectorAll('.is-typing').forEach(e => e.classList.remove('is-typing'));
       document.querySelectorAll('.rv, [data-print]').forEach(e => e.classList.add('is-in'));
       document.querySelectorAll('.tw-wait').forEach(e => e.classList.remove('tw-wait'));
+      document.querySelectorAll('canvas.develop').forEach(c => c.remove());
     }
   };
 
@@ -730,6 +738,7 @@
   // wait for the pixel fonts so measured boxes are the real ones; delays count from page start
   const t0 = performance.now();
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+    glyphCache.clear();
     const late = performance.now() - t0, at = ms => Math.max(0, ms - late);
     document.querySelectorAll('.hero__name .line').forEach(l => {
       scramble(l, 900, at((parseFloat(l.style.getPropertyValue('--d')) || 0) * 220 + 150));
@@ -812,10 +821,10 @@
     progress.classList.toggle('is-on', p > .002);
   }
   if (finePointer && !reduce) addEventListener('pointermove', e => { tmx = e.clientX / innerWidth * 2 - 1; tmy = e.clientY / innerHeight * 2 - 1; }, { passive: true });
-  function heroFX() {
+  function heroFX(dt) {
     if (reduce) return;
-    const vh = heroVH, y = scrollY;
-    mx += (tmx - mx) * .06; my += (tmy - my) * .06;
+    const vh = heroVH, y = scrollY, k = 1 - Math.pow(.94, dt / 16.7);
+    mx += (tmx - mx) * k; my += (tmy - my) * k;
     if (y > vh * 1.4) return;
     const p = Math.min(1, y / vh), drift = narrow.matches ? .1 : .28;
     const art = `translate3d(${(-mx * 16).toFixed(1)}px, ${(p * vh * drift - my * 12).toFixed(1)}px, 0) rotate(${(mx * 2.5 - p * 10).toFixed(2)}deg) scale(${(1 + p * .12).toFixed(3)})`;
@@ -828,18 +837,36 @@
   const heroCache = ['', '', ''];
   let heroVH = innerHeight;
 
-  let prevT = 0, lastDraw = 0, planetVisible = true, odd = false;
+  let prevT = 0, lastDraw = 0, planetVisible = true, odd = false, rafId = 0, routeTick = null;
   function frame(t) {
-    const dt = Math.min(64, t - lastDraw || 16.7);
-    if (t - lastDraw >= 15) {
+    rafId = 0;
+    if (document.hidden) return;
+    const frameDt = Math.min(64, prevT ? t - prevT : 16.7);
+    const dt = Math.min(64, lastDraw ? t - lastDraw : 16.7);
+    if (!lastDraw || t - lastDraw >= 13.5) {
       lastDraw = t;
       drawSky(t, dt);
       // phones: planet at ~30fps (it turns slowly), half the cost
       if (planetVisible && (!narrow.matches || (odd = !odd))) drawPlanet(t, narrow.matches ? dt * 2 : dt);
+      if (routeTick) routeTick();
     }
-    if (t !== prevT) { prevT = t; progressFX(); heroFX(); }
-    requestAnimationFrame(frame);
+    if (t !== prevT) { prevT = t; progressFX(); heroFX(frameDt); }
+    rafId = requestAnimationFrame(frame);
   }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    } else {
+      const now = performance.now();
+      lastDraw = 0; prevT = 0; lastSY = scrollY / SCALE; vel = 0;
+      if (comet) comet.emit = now;
+      if (nextShot < now) nextShot = now + rand(1200, 3200);
+      if (nextShower < now) nextShower = now + rand(12000, 22000);
+      if (nextComet < now) nextComet = now + rand(8000, 16000);
+      if (nextBolt < now) nextBolt = now + rand(1800, 4200);
+      if (!rafId) rafId = requestAnimationFrame(frame);
+    }
+  });
   new IntersectionObserver(es => { planetVisible = es[0].isIntersecting; }).observe(planet);
   // CSS loops in sections that are off screen are paused, so the browser stops recalculating them every frame
   const offIO = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('is-off', !e.isIntersecting)), { rootMargin: '120px 0px' });
@@ -847,17 +874,19 @@
 
   sizeSky();
   let rs;
-  let skyW = innerWidth;
+  let skyW = innerWidth, skyH = innerHeight;
   addEventListener('resize', () => {
     clearTimeout(rs);
     rs = setTimeout(() => {
-      // phones fire resize when the address bar slides; only rebuild the sky on a real width change
-      if (innerWidth !== skyW) { skyW = innerWidth; sizeSky(); heroVH = innerHeight; }
+      // phones fire small height resizes when the address bar slides; rebuild on width change, desktop height change, or large height jump
+      if (innerWidth !== skyW || (finePointer && innerHeight !== skyH) || Math.abs(innerHeight - skyH) > 150) {
+        skyW = innerWidth; skyH = innerHeight; sizeSky(); heroVH = innerHeight;
+      }
       measureMax(); progressFX();
     }, 120);
   });
   // Reduced motion keeps the slow ambient sky and planet; flashes, streaks, parallax and text effects stay off.
-  requestAnimationFrame(frame);
+  rafId = requestAnimationFrame(frame);
 
   /* ---------- SPRITES for private builds ---------- */
   const SPR_COL = { a: '#9d6bff', b: '#4d7cff', c: '#7fe3ff', d: '#eef0ff', e: '#4a4fa8', f: '#12143a' };
@@ -938,33 +967,41 @@
   /* ---------- METHOD: a packet runs the route, lights each stop, decodes its label ---------- */
   const route = document.querySelector('[data-route]');
   if (route && !reduce) {
+    const methodSec = route.closest('section');
     const packet = document.createElement('span');
     packet.className = 'packet';
     packet.setAttribute('aria-hidden', 'true');
     route.appendChild(packet);
     const nodes = [...route.querySelectorAll('.node')];
-    let vert = false;
-    const vertical = () => vert;
+    let vert = false, runPx = 0, spans = [];
     const measure = () => {
       vert = getComputedStyle(route).gridTemplateColumns.split(' ').length === 1;
       const r = route.getBoundingClientRect();
-      route.style.setProperty('--run', vertical() ? `${r.height - 52}px` : `${r.width - 60}px`);
+      runPx = Math.max(0, vert ? r.height - 52 : r.width - 60);
+      route.style.setProperty('--run', `${runPx}px`);
+      const origin = vert ? r.top + 22 : r.left + 24;
+      spans = nodes.map(n => {
+        const key = n.querySelector('.node__k'), k = key.getBoundingClientRect();
+        return { n, key, a: (vert ? k.top : k.left) - origin, b: (vert ? k.bottom : k.right) - origin };
+      });
     };
-    measure(); addEventListener('resize', measure);
-    setInterval(() => {
+    measure();
+    if ('ResizeObserver' in window) new ResizeObserver(measure).observe(route);
+    let rTimer = 0;
+    addEventListener('resize', () => { clearTimeout(rTimer); rTimer = setTimeout(measure, 120); });
+    routeTick = () => {
+      if (methodSec && methodSec.classList.contains('is-off')) return;
       const a = packet.getAnimations()[0];
       if (!a || a.currentTime == null) return;
       const p = (a.currentTime % 4000) / 4000;
-      const pr = packet.getBoundingClientRect();
-      if (pr.bottom < 0 || pr.top > innerHeight) return;
-      nodes.forEach(n => {
-        const key = n.querySelector('.node__k'), k = key.getBoundingClientRect();
-        const hit = vert ? pr.top + 6 >= k.top && pr.top + 6 <= k.bottom : pr.left + 6 >= k.left && pr.left + 6 <= k.right;
-        const hot = hit && p > .02 && p < .97;
-        if (hot && !n.classList.contains('is-hot')) scramble(key, 380);
-        n.classList.toggle('is-hot', hot);
-      });
-    }, 80);
+      const pos = p * runPx + 6;
+      const active = p > .02 && p < .97;
+      for (const s of spans) {
+        const hot = active && pos >= s.a && pos <= s.b;
+        if (hot && !s.n.classList.contains('is-hot')) scramble(s.key, 380);
+        s.n.classList.toggle('is-hot', hot);
+      }
+    };
   }
 
   /* ---------- HEADER: solid once scrolled, current section, phone menu ---------- */
@@ -975,9 +1012,10 @@
   const links = [...document.querySelectorAll('.nav a')];
   const secIO = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
-    links.forEach(a => a.getAttribute('href') === '#' + e.target.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+    const id = e.target.id === 'orbit' ? 'builds' : e.target.id;
+    links.forEach(a => id && a.getAttribute('href') === '#' + id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
   }), { rootMargin: '-45% 0px -50% 0px' });
-  document.querySelectorAll('main section[id]').forEach(s => secIO.observe(s));
+  document.querySelectorAll('main > section').forEach(s => secIO.observe(s));
 
   const btn = document.querySelector('.menu-btn'), nav = document.getElementById('nav');
   const label = btn.querySelector('.menu-btn__label');
@@ -987,8 +1025,11 @@
     label.textContent = open ? 'Close' : 'Menu';
     nav.classList.toggle('is-open', open);
     bar.classList.toggle('is-open', open);
+    document.documentElement.classList.toggle('menu-open', open);
   };
   btn.addEventListener('click', () => setMenu(btn.getAttribute('aria-expanded') !== 'true'));
   links.forEach(a => a.addEventListener('click', () => setMenu(false)));
+  document.querySelector('.logo')?.addEventListener('click', () => setMenu(false));
+  narrow.addEventListener('change', e => { if (!e.matches && nav.classList.contains('is-open')) setMenu(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('is-open')) { setMenu(false); btn.focus(); } });
 })();

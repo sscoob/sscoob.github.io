@@ -1,7 +1,8 @@
 /* Edit mode. Only turns on when the page is opened through scripts/edit-server.mjs
    ("Edit site.bat"). On the public site the ping fails and nothing happens. */
 (async () => {
-  if (!/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return; // public site or file: never ping
+  const isEditPort = location.port === '5317' || new URLSearchParams(location.search).has('edit');
+  if (!/^(127\.0\.0\.1|localhost)$/.test(location.hostname) || !isEditPort) return; // public site, file:, or other local servers: never ping
   try { const r = await fetch('/__edit/ping'); if (!r.ok) return; } catch { return; }
   // stop text animations first, so every element holds its real text while you edit
   if (window.pixelFX) window.pixelFX.settle();
@@ -47,6 +48,7 @@
   });
 
   async function save() {
+    msg.style.color = '';
     msg.textContent = 'Saving...';
     try {
       const src = await (await fetch('/index.html', { cache: 'no-store' })).text();
@@ -56,7 +58,7 @@
       els.forEach((el, i) => { target[i].innerHTML = el.innerHTML; });
       doc.title = $('#ed-title').value;
       const m = doc.querySelector('meta[name="description"]'); if (m) m.content = $('#ed-desc').value;
-      const html = '<!doctype html>\n' + doc.documentElement.outerHTML + '\n';
+      const html = '<!doctype html>\n' + doc.documentElement.outerHTML.replace(/\n{2,}(<\/body>)/, '\n$1') + '\n';
       const r = await fetch('/__edit/save', { method: 'POST', headers: { 'content-type': 'text/html' }, body: html });
       if (!r.ok) throw new Error(await r.text());
       msg.textContent = 'Saved';
