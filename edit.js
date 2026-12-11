@@ -6,6 +6,8 @@
   try { const r = await fetch('/__edit/ping'); if (!r.ok) return; } catch { return; }
   // stop text animations first, so every element holds its real text while you edit
   if (window.pixelFX) window.pixelFX.settle();
+  // a phone menu left open would save its "Close" label
+  if (document.querySelector('.menu-btn[aria-expanded="true"]')) document.querySelector('.menu-btn').click();
   document.documentElement.classList.add('is-editing');
 
   const SEL = '.logo span, .nav a, .menu-btn__label, h1 .line, .hero__alias, .hero__lead, .hero__facts li, .btn, ' +
@@ -56,9 +58,10 @@
       const target = [...doc.querySelectorAll(SEL)];
       if (target.length !== els.length) throw new Error('page structure changed, reload first');
       els.forEach((el, i) => { target[i].innerHTML = el.innerHTML; });
+      doc.querySelectorAll('[style=""]').forEach(e => e.removeAttribute('style'));
       doc.title = $('#ed-title').value;
       const m = doc.querySelector('meta[name="description"]'); if (m) m.content = $('#ed-desc').value;
-      const html = '<!doctype html>\n' + doc.documentElement.outerHTML.replace(/\n{2,}(<\/body>)/, '\n$1') + '\n';
+      const html = '<!doctype html>\n' + doc.documentElement.outerHTML.replace(/\s+(<\/body>)/, '\n$1') + '\n';
       const r = await fetch('/__edit/save', { method: 'POST', headers: { 'content-type': 'text/html' }, body: html });
       if (!r.ok) throw new Error(await r.text());
       msg.textContent = 'Saved';

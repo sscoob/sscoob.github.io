@@ -1,6 +1,6 @@
 // Local edit server: serves the site and saves edits to index.html. Only listens on this PC.
 import http from 'node:http';
-import { readFile, writeFile, mkdir, copyFile, rename } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, copyFile, rename, readdir, unlink } from 'node:fs/promises';
 import { join, extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { exec } from 'node:child_process';
@@ -13,11 +13,21 @@ const TYPES = {
   '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.json': 'application/json; charset=utf-8'
 };
 
+const HOSTS = new Set([`127.0.0.1:${PORT}`, `localhost:${PORT}`]);
+const KEEP_BACKUPS = 40;
+
 const server = http.createServer(async (req, res) => {
   try {
+    // DNS-rebinding guard: only answer requests addressed to this local server
+    if (!HOSTS.has(String(req.headers.host || '').toLowerCase())) return res.writeHead(403).end('forbidden host');
     const url = new URL(req.url || '/', 'http://x');
     if (url.pathname === '/__edit/ping') return res.writeHead(200, { 'content-type': 'text/plain' }).end('ok');
     if (url.pathname === '/__edit/save' && req.method === 'POST') {
+      // other websites open in the browser must not be able to overwrite the page:
+      // require our own origin and the text/html type (a cross-site form or no-cors fetch can't send it)
+      const origin = req.headers.origin;
+      if (origin && !HOSTS.has(origin.replace(/^http:\/\//, '').toLowerCase())) return res.writeHead(403).end('forbidden origin');
+      if (!/^text\/html\b/i.test(req.headers['content-type'] || '')) return res.writeHead(415).end('wrong type');
       const chunks = [];
       let bytes = 0;
       for await (const c of req) {
@@ -36,6 +46,9 @@ const server = http.createServer(async (req, res) => {
       await copyFile(target, join(bak, `index-${Date.now()}.html`));
       await writeFile(tmp, body, 'utf8');
       await rename(tmp, target);
+      // keep only the newest backups
+      const old = (await readdir(bak)).filter(f => /^index-\d+\.html$/.test(f)).sort().reverse().slice(KEEP_BACKUPS);
+      await Promise.all(old.map(f => unlink(join(bak, f)).catch(() => {})));
       console.log('saved index.html');
       return res.writeHead(200, { 'content-type': 'text/plain' }).end('ok');
     }
@@ -43,6 +56,7 @@ const server = http.createServer(async (req, res) => {
     try { decoded = decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname); }
     catch { return res.writeHead(400).end('bad path'); }
     const rel = decoded.replace(/^[\\/]+/, '');
+    if (/(^|[\\/])\./.test(rel)) return res.writeHead(403).end('forbidden'); // .git, .edit-backups and other dotfiles
     const full = resolve(root, rel);
     if (full !== root && !full.startsWith(root + sep)) return res.writeHead(403).end('forbidden');
     try {

@@ -60,6 +60,8 @@ img, svg, canvas { display: block; max-width: 100%; }
 ::-webkit-scrollbar-thumb:hover { background: var(--violet); }
 html { scrollbar-color: var(--line) var(--void); overflow-x: hidden; overflow-x: clip; }
 :focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 .wrap { width: 100%; max-width: calc(var(--wrap) + var(--gutter) * 2); margin-inline: auto; padding-inline: var(--gutter); }
 
@@ -74,16 +76,6 @@ html { scrollbar-color: var(--line) var(--void); overflow-x: hidden; overflow-x:
 #sky {
   position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 0; pointer-events: none;
   image-rendering: pixelated; image-rendering: crisp-edges;
-}
-
-/* ---------- Pixel box: notched corners via stepped shadows ---------- */
-.pxbox {
-  background: var(--deep);
-  box-shadow:
-    0 calc(var(--px) * -1) 0 0 var(--bd, var(--line)),
-    0 var(--px) 0 0 var(--bd, var(--line)),
-    calc(var(--px) * -1) 0 0 0 var(--bd, var(--line)),
-    var(--px) 0 0 0 var(--bd, var(--line));
 }
 
 /* ---------- Header ---------- */
@@ -117,13 +109,13 @@ html { scrollbar-color: var(--line) var(--void); overflow-x: hidden; overflow-x:
   background: var(--violet); transform: scaleX(0); transform-origin: left;
   transition: transform .2s steps(5);
 }
-.nav a[aria-current="true"] { color: var(--ink); }
-.nav a[aria-current="true"]::after { transform: scaleX(1); }
+.nav a[aria-current] { color: var(--ink); }
+.nav a[aria-current]::after { transform: scaleX(1); }
 @media (hover: hover) and (pointer: fine) {
   .nav a:hover { color: var(--ink); }
   .nav a:hover::after { transform: scaleX(1); }
 }
-.nav a[aria-current="true"]::before {
+.nav a[aria-current]::before {
   content: ""; position: absolute; left: 2px; top: 50%; width: 4px; height: 4px; margin-top: -2px;
   background: var(--ice); animation: blink-caret 1s steps(1) infinite;
 }
@@ -274,7 +266,6 @@ html.js [data-print].is-in::after { animation: bar 1s steps(8, end) .5s both; }
 .ship h3, .probe h3 { margin: 0; font: 700 1.2rem/1.2 var(--font-px); letter-spacing: -.01em; text-transform: uppercase; }
 .ship--wide h3 { font-size: 1.6rem; }
 .ship p, .probe p { margin: 0; color: var(--dim); }
-kbd { font: 700 .8em var(--font-px); color: var(--ink); background: var(--deep-2); padding: 1px 6px; box-shadow: 0 2px 0 var(--line); }
 .go { margin-top: auto; display: inline-flex; align-items: center; gap: 10px; color: var(--ice); font: 700 .85rem var(--font-px); padding-top: 6px; }
 .go .arrow { width: 12px; height: 12px; fill: currentColor; transition: transform .15s steps(2); }
 @media (hover: hover) and (pointer: fine) {
@@ -295,6 +286,8 @@ kbd { font: 700 .8em var(--font-px); color: var(--ink); background: var(--deep-2
   50% { translate: 2px 0; filter: hue-rotate(-40deg); }
   75%, 100% { translate: 0 0; filter: none; }
 }
+.ship__link:focus-visible { outline: 0; --bd: var(--ice); }
+.ship__link:focus-visible::after { inset: -12px; opacity: 1; }
 .ship__link:active { transform: translateY(0); }
 
 .more-builds { margin-top: 40px; }
@@ -427,8 +420,7 @@ kbd { font: 700 .8em var(--font-px); color: var(--ink); background: var(--deep-2
   display: flex; align-items: center; gap: 12px; font: 400 1rem var(--font-px); color: var(--dim); white-space: nowrap;
   animation: scan 6s steps(1) infinite; animation-delay: calc(var(--i) * .5s);
 }
-.loadout li::before { content: ""; width: 8px; height: 8px; background: var(--line-hi); animation: inherit; animation-name: scan-dot; }
-.loadout li::before { transition: rotate .2s steps(2), scale .2s steps(2); }
+.loadout li::before { content: ""; width: 8px; height: 8px; background: var(--line-hi); animation: inherit; animation-name: scan-dot; transition: rotate .2s steps(2), scale .2s steps(2); }
 @media (hover: hover) and (pointer: fine) {
   .loadout li:hover { color: var(--ink); }
   .loadout li:hover::before { rotate: 45deg; scale: 1.25; }
@@ -471,6 +463,8 @@ kbd { font: 700 .8em var(--font-px); color: var(--ink); background: var(--deep-2
 html.js .contact__big.is-in { animation: print .8s steps(12, end), glitch 7s steps(1) 2s infinite; }
 .contact .sec-sub { margin-inline: auto; }
 .contact .hero__actions { justify-content: center; }
+.contact__time { margin: 24px 0 0; font: 400 .8rem/1.6 var(--font-px); color: var(--dim); }
+.contact__time b { color: var(--ice); font-weight: 700; }
 
 /* ---------- Footer ---------- */
 .foot { position: relative; overflow: hidden; border-top: var(--px) solid var(--line); padding: 32px 0 calc(40px + env(safe-area-inset-bottom, 0px)); color: var(--dim); font-size: .95rem; }
@@ -570,7 +564,7 @@ html.menu-open { overflow: hidden; }
   }
   .nav.is-open { visibility: visible; opacity: 1; transform: translate3d(0, 0, 0); transition: opacity .22s var(--out), transform .22s var(--out); }
   .nav a { font-size: 1.4rem; padding: 18px 0; border-bottom: 2px dashed var(--line); }
-  .nav a::after, .nav a[aria-current="true"]::before { display: none; }
+  .nav a::after, .nav a[aria-current]::before { display: none; }
   .bar.is-open { background: var(--void); }
 }
 @media (max-width: 560px) {
@@ -593,4 +587,21 @@ html.menu-open { overflow: hidden; }
   .route .packet, .ufo, .contact__in::before, .contact__in::after, .probe__icon::after { display: none; }
   html.js .rv, html.js .sec-sub.tw-wait { opacity: 1; }
   #planet { opacity: 1; scale: 1; }
+}
+
+/* ---------- Print: plain, readable, everything shown ---------- */
+@media print {
+  #sky, .hero__art, .scroll-cue, .menu-btn, .nav, .progress, .ufo, .skip, .contact__time, [data-copy] { display: none !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  body { background: #fff; color: #000; }
+  html.js .rv, html.js .sec-sub.tw-wait, html.js .enter { opacity: 1 !important; transform: none !important; }
+  html.js .hero__name .line, html.js [data-print] { clip-path: none !important; }
+  .bar { position: static; }
+  .hero { min-height: 0; padding: 24px 0; }
+  .ship__link, .probe, .log, .btn, .node__k { box-shadow: 0 0 0 2px #000; background: #fff; color: #000; }
+  .ship p, .probe p, .sec-sub, .node__t, .more-builds__desc, .about__copy p + p, .foot { color: #333; }
+  .section { padding: 32px 0; break-inside: avoid-page; }
+  .ship, .probe { break-inside: avoid; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: .75em; color: #333; }
+  .ship__link::after, .more-builds a::after { content: none; }
 }

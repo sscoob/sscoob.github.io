@@ -3,6 +3,7 @@
   'use strict';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const narrow = matchMedia('(max-width: 820px)');
   const TAU = Math.PI * 2;
   const rand = (a, b) => a + Math.random() * (b - a);
   const pick = a => a[(Math.random() * a.length) | 0];
@@ -623,7 +624,14 @@
   };
   const keepStyle = el => {
     const st = el.getAttribute('style');
-    return () => (st == null ? el.removeAttribute('style') : el.setAttribute('style', st));
+    // an empty style="" must never stick: edit mode would save it into index.html
+    // Chrome syncs a CSSOM-changed style attribute lazily; removed while still dirty, it comes back later as style="".
+    // Reading the attribute forces the sync, so the removal sticks.
+    return () => {
+      if (st) return el.setAttribute('style', st);
+      el.getAttribute('style');
+      el.removeAttribute('style');
+    };
   };
 
   function scramble(el, dur = 600, delay = 0) {
@@ -743,7 +751,8 @@
     document.querySelectorAll('.hero__name .line').forEach(l => {
       scramble(l, 900, at((parseFloat(l.style.getPropertyValue('--d')) || 0) * 220 + 150));
     });
-    typeIn(document.querySelector('.hero__lead'), 1500, at(1000), 2600);
+    // fonts that arrive late: the lead is already on screen, so never erase it to type it again
+    if (late < 900) typeIn(document.querySelector('.hero__lead'), 1500, at(1000), 2600);
     document.querySelectorAll('.hero__facts b').forEach((b, i) => scramble(b, 700, at(1500 + i * 150)));
   });
 
@@ -800,7 +809,6 @@
   bar.appendChild(progress);
   const pFill = progress.firstChild, pHead = progress.lastChild;
   let lastP = -1, mx = 0, my = 0, tmx = 0, tmy = 0;
-  const narrow = matchMedia('(max-width: 820px)');
 
   let maxScroll = 0, pWidth = 0;
   const measureMax = () => {
@@ -987,8 +995,7 @@
     };
     measure();
     if ('ResizeObserver' in window) new ResizeObserver(measure).observe(route);
-    let rTimer = 0;
-    addEventListener('resize', () => { clearTimeout(rTimer); rTimer = setTimeout(measure, 120); });
+    else addEventListener('resize', measure);
     routeTick = () => {
       if (methodSec && methodSec.classList.contains('is-off')) return;
       const a = packet.getAnimations()[0];
@@ -1013,7 +1020,7 @@
   const secIO = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
     const id = e.target.id === 'orbit' ? 'builds' : e.target.id;
-    links.forEach(a => id && a.getAttribute('href') === '#' + id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+    links.forEach(a => id && a.getAttribute('href') === '#' + id ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'));
   }), { rootMargin: '-45% 0px -50% 0px' });
   document.querySelectorAll('main > section').forEach(s => secIO.observe(s));
 
@@ -1026,10 +1033,59 @@
     nav.classList.toggle('is-open', open);
     bar.classList.toggle('is-open', open);
     document.documentElement.classList.toggle('menu-open', open);
+    // keep Tab inside the open drawer: the page behind it can't take focus
+    document.querySelectorAll('main, .foot').forEach(el => { el.inert = open; });
   };
   btn.addEventListener('click', () => setMenu(btn.getAttribute('aria-expanded') !== 'true'));
   links.forEach(a => a.addEventListener('click', () => setMenu(false)));
   document.querySelector('.logo')?.addEventListener('click', () => setMenu(false));
   narrow.addEventListener('change', e => { if (!e.matches && nav.classList.contains('is-open')) setMenu(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('is-open')) { setMenu(false); btn.focus(); } });
+
+  /* ---------- CONTACT: copy the email in one click; my local time ---------- */
+  const copyBtn = document.querySelector('[data-copy]'), copyStatus = document.querySelector('[data-copy-status]');
+  if (copyBtn) {
+    const addr = copyBtn.dataset.copy, label = copyBtn.textContent;
+    let undo = 0;
+    const fallback = () => {
+      const ta = document.createElement('textarea');
+      ta.value = addr; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch { ok = false; }
+      ta.remove();
+      return ok;
+    };
+    const say = text => {
+      if (copyBtn._fx) copyBtn._fx.finish();
+      copyBtn.textContent = text;
+      if (copyStatus) copyStatus.textContent = text;
+      clearTimeout(undo);
+      undo = setTimeout(() => { copyBtn.textContent = label; if (copyStatus) copyStatus.textContent = ''; }, 2200);
+    };
+    copyBtn.hidden = false;
+    copyBtn.addEventListener('click', async () => {
+      if (document.documentElement.classList.contains('is-editing')) return;
+      let ok = false;
+      try { await navigator.clipboard.writeText(addr); ok = true; } catch { ok = fallback(); }
+      // if copying is blocked, show the address so it can be typed or selected
+      say(ok ? 'Copied!' : addr);
+    });
+  }
+
+  const clock = document.querySelector('.contact__time');
+  if (clock && window.Intl) {
+    let fmt;
+    try { fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', hour: 'numeric', minute: '2-digit', hour12: true }); } catch { fmt = null; }
+    if (fmt) {
+      const tick = () => {
+        const now = new Date(), h = (now.getUTCHours() + 8) % 24;
+        const note = h < 7 ? 'probably asleep, I reply in the morning' : h < 23 ? 'usually awake' : 'winding down for the night';
+        clock.innerHTML = `My time now: <b>${fmt.format(now)}</b> (${note})`;
+      };
+      tick();
+      clock.hidden = false;
+      setInterval(() => { if (!document.hidden) tick(); }, 30000);
+    }
+  }
 })();
